@@ -1,16 +1,17 @@
 "use client";
 
-import { Product, allProducts, categories } from "@/lib/products";
+import { allProducts, categories } from "@/lib/products";
 import { FilterBar } from "@/components/FilterBar";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
-import { ProductCard } from "@/components/ProductCard";
 import { ProductGrid } from "@/components/ProductGrid";
+import { whatsappLink } from "@/lib/config";
+import { useSelection } from "@/lib/selection";
 import { useState } from "react";
 
 export default function HomePage() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<'price-asc' | 'price-desc' | 'name'>('price-asc');
-  const [selected, setSelected] = useState<Product[]>([]);
+  const { selected, toggle, isSelected } = useSelection();
 
   const filtered = allProducts.filter(
     (p) => !selectedCategory || p.category === selectedCategory
@@ -21,14 +22,6 @@ export default function HomePage() {
     if (sortBy === 'price-desc') return Number(b.price_Kz) - Number(a.price_Kz);
     return a.name.localeCompare(b.name);
   });
-
-  const toggleProduct = (product: Product) => {
-    setSelected((prev) =>
-      prev.some((s) => s.name === product.name && s.description === product.description)
-        ? prev.filter((s) => !(s.name === product.name && s.description === product.description))
-        : [...prev, product]
-    );
-  };
 
   return (
     <main className="p-4 max-w-7xl mx-auto">
@@ -41,7 +34,7 @@ export default function HomePage() {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <a
-              href="https://wa.me/244945895802?text=Quero+selecionar+minhas+joias"
+              href={whatsappLink("Quero selecionar minhas joias")}
               target="_blank"
               rel="noopener noreferrer"
               className="bg-white text-[#532D16] font-montserrat font-medium px-6 py-3 rounded-lg hover:bg-[#E06B93] transition shadow-lg"
@@ -79,7 +72,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <ProductGrid products={sorted} selected={selected} onSelect={toggleProduct} />
+      <ProductGrid products={sorted} selected={selected} onSelect={toggle} />
       <WhatsAppButton selected={selected} />
     </main>
   );

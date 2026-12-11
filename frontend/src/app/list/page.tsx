@@ -25,7 +25,12 @@ export default function ListPage() {
 
   return (
     <main className="p-4 max-w-7xl mx-auto">
-      <FilterBar sortBy={sortBy} onSort={setSortBy} />
+      <FilterBar
+        sortBy={sortBy}
+        onSort={setSortBy}
+        category={selectedCategory}
+        onCategory={setSelectedCategory}
+      />
       <ProductGrid products={products} selected={selected} onSelect={toggle} />
       <WhatsAppButton selected={selected} />
     </main>
