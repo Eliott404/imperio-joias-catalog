@@ -1,4 +1,4 @@
-name: Sync images
+name: Sync assets
 
 on:
   workflow_dispatch:
@@ -16,32 +16,40 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download images from production deploy
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Download binary assets from production deploy
         run: |
           set -euo pipefail
-          base="https://imperio-joias-catalog.vercel.app/assets/images"
+          base="https://imperio-joias-catalog.vercel.app"
           out="frontend/public/assets/images"
           mkdir -p "$out"
-          names=$(cat .github/images.txt)
-          for n in $names; do
-            curl -fsSL --retry 3 -o "$out/$n" "$base/$n"
+          while read -r n; do
+            [ -z "$n" ] && continue
+            curl -fsSL --retry 3 -o "$out/$n" "$base/assets/images/$n"
             size=$(stat -c%s "$out/$n")
             if [ "$size" -lt 1000 ]; then
               echo "::error::$n too small ($size bytes)"
               exit 1
             fi
-          done
-          echo "downloaded $(echo "$names" | wc -l) images"
+          done < .github/images.txt
+          curl -fsSL --retry 3 -o frontend/src/app/favicon.ico "$base/favicon.ico"
 
-      - name: Commit images
+      - name: Regenerate package-lock.json
+        working-directory: frontend
+        run: npm install --package-lock-only --ignore-scripts
+
+      - name: Commit assets
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add frontend/public/assets/images
+          git add frontend/public/assets/images frontend/src/app/favicon.ico frontend/package-lock.json
           if git diff --cached --quiet; then
             echo "no changes"
             exit 0
           fi
-          git commit -m "chore(assets): sincronizar 59 imagens reais em public/assets/images"
+          git commit -m "chore(assets): sincronizar 59 imagens, favicon e package-lock reais"
           git push
