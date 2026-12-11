@@ -1,0 +1,47 @@
+name: Sync images
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sync-images.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download images from production deploy
+        run: |
+          set -euo pipefail
+          base="https://imperio-joias-catalog.vercel.app/assets/images"
+          out="frontend/public/assets/images"
+          mkdir -p "$out"
+          names=$(cat .github/images.txt)
+          for n in $names; do
+            curl -fsSL --retry 3 -o "$out/$n" "$base/$n"
+            size=$(stat -c%s "$out/$n")
+            if [ "$size" -lt 1000 ]; then
+              echo "::error::$n too small ($size bytes)"
+              exit 1
+            fi
+          done
+          echo "downloaded $(echo "$names" | wc -l) images"
+
+      - name: Commit images
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/public/assets/images
+          if git diff --cached --quiet; then
+            echo "no changes"
+            exit 0
+          fi
+          git commit -m "chore(assets): sincronizar 59 imagens reais em public/assets/images"
+          git push
