@@ -5,8 +5,8 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "Império das Joias — Catálogo",
-  description: "Catálogo digital de joias da Império das Joias. Escolha as suas peças e envie por WhatsApp.",
+  title: "Catálogo de Joias",
+  description: "Catálogo digital de joias. Escolha as suas peças e envie por WhatsApp.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
