@@ -9,10 +9,13 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - name: Set up Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Install dependencies
@@ -20,4 +23,4 @@ jobs:
       - name: Run lint
         run: npm run lint || echo 'No lint script'
       - name: Run build
-        run: npm run build || echo 'No build script'
+        run: npm run build
